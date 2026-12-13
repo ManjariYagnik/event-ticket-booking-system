@@ -138,3 +138,15 @@ test("every event mutation enforces the admin role", async (t) => {
   ])
     assert.equal((await api(method, route, {}, token)).status, 403);
 });
+
+test("admin inventory includes past events while attendee listings stay upcoming", async (t) => {
+  const {api,user} = await fixture(t);
+  const staff = await user("staff@example.test",true);
+  const guest = await user();
+  await api("POST","/events",{...example,startsAt:"2031-04-01T17:00:00Z"},staff);
+  const inventory = await api("GET","/events?scope=all",undefined,staff);
+  assert.equal(inventory.status,200);
+  assert.equal(inventory.data.length,1);
+  assert.equal((await api("GET","/events?scope=all",undefined,guest)).status,403);
+  assert.deepEqual((await api("GET","/events",undefined,staff)).data,[]);
+});

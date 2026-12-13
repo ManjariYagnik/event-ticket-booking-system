@@ -32,3 +32,16 @@ export function openDatabase(path: string) {
   return db
 }
 
+
+export function transaction<T>(db: DatabaseSync, write: () => T): T {
+  // Obtain the SQLite writer lock before reading inventory or booking status.
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    const result = write()
+    db.exec('COMMIT')
+    return result
+  } catch (err) {
+    db.exec('ROLLBACK')
+    throw err
+  }
+}

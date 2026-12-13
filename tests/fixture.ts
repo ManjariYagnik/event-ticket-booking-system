@@ -23,10 +23,11 @@ export async function fixture(t: TestContext) {
   })
   const address = server.address()
   if (!address || typeof address === 'string') throw Error('Expected TCP address')
+  const origin = 'http://127.0.0.1:' + address.port
   async function api(method: string, route: string, body?: unknown, token?: string) {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     if (token) headers.Authorization = 'Bearer ' + token
-    const res = await fetch('http://127.0.0.1:' + address.port + '/api' + route,
+    const res = await fetch(origin + '/api' + route,
       { method, headers, body: JSON.stringify(body) })
     const content = await res.text()
     return { status: res.status, data: content ? JSON.parse(content) : null }

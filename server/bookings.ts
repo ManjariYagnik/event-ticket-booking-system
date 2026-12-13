@@ -1,3 +1,4 @@
+import { transaction } from './db.ts'
 import { Router } from 'express'
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite'
 import { ApiError } from './errors.ts'
@@ -7,8 +8,8 @@ const details = `SELECT b.id,b.userId,b.tickets,b.status,b.bookedAt,b.totalCents
   e.id AS eventId,e.name,e.venue,e.code,e.category,e.startsAt FROM bookings b JOIN events e ON e.id=b.eventId`
 
 function present(row: Record<string, SQLOutputValue>) {
-  const { eventId, name, venue, code, category, startsAt, ...booking } = row
-  return { ...booking, event: { id: eventId, name, venue, code, category, startsAt } }
+  const { id, userId, tickets, status, bookedAt, totalPrice, eventId, name, venue, code, category, startsAt } = row
+  return { id, userId, tickets, status, bookedAt, totalPrice, event: { id: eventId, name, venue, code, category, startsAt } }
 }
 
 export function bookings(db: DatabaseSync, now: () => Date) {
@@ -18,22 +19,10 @@ export function bookings(db: DatabaseSync, now: () => Date) {
     if (!row) throw new ApiError(404,'Booking does not exist.')
     return present(row)
   }
-  function transaction<T>(write: () => T): T {
-    // Obtain the SQLite writer lock before reading inventory or booking status.
-    db.exec('BEGIN IMMEDIATE')
-    try {
-      const result = write()
-      db.exec('COMMIT')
-      return result
-    } catch (err) {
-      db.exec('ROLLBACK')
-      throw err
-    }
-  }
   router.post('/events/:id/book', (req, res) => {
     const tickets = count(req.body?.tickets,'Tickets')
     const eventId = String(req.params.id)
-    const result = transaction(() => {
+    const result = transaction(db, () => {
       const at = now().toISOString()
       const event = db.prepare('SELECT * FROM events WHERE id=? AND archived=0').get(eventId)
       if (!event) throw new ApiError(404,'Event does not exist.')
@@ -51,7 +40,7 @@ export function bookings(db: DatabaseSync, now: () => Date) {
   })
   router.post('/bookings/:id/cancel', (req,res) => {
     const id = String(req.params.id)
-    res.json(transaction(() => {
+    res.json(transaction(db, () => {
       const b = booking(id)
       if (b.userId !== res.locals.user.id) throw new ApiError(403,'Only the booking owner can cancel.')
       if (b.status !== 'confirmed') throw new ApiError(409,'Booking has already been cancelled.')

@@ -15,7 +15,8 @@
     "coverage": "node --test --experimental-test-coverage --test-coverage-include='server/*.ts' tests/*.test.ts",
     "admin": "node server/admin.ts",
     "demo": "node server/demo.ts",
-    "test:ui": "node --test tests/browser.mjs"
+    "test:ui": "node --test tests/browser.mjs",
+    "check": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "express": "^5.2.1",
@@ -23,10 +24,13 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "vite": "^6.4.5",
-    "postcss": "^8.5.6",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
     "autoprefixer": "^10.4.21",
+    "playwright-core": "^1.55.0",
+    "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
-    "playwright-core": "^1.55.0"
+    "typescript": "^5.9.3",
+    "vite": "^6.4.5"
   }
 }

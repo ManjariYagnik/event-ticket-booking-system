@@ -19,6 +19,12 @@ export function openDatabase(path: string) {
       seatsAvailable INTEGER NOT NULL CHECK(seatsAvailable>=0), archived INTEGER NOT NULL DEFAULT 0
     );
     CREATE INDEX IF NOT EXISTS event_schedule ON events(archived,startsAt);
+    CREATE TABLE IF NOT EXISTS bookings (
+      id INTEGER PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id), eventId INTEGER NOT NULL REFERENCES events(id),
+      tickets INTEGER NOT NULL CHECK(tickets>=1), totalCents INTEGER NOT NULL CHECK(totalCents>=0), bookedAt TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'confirmed' CHECK(status IN ('confirmed','cancelled'))
+    );
+    CREATE INDEX IF NOT EXISTS booking_owner ON bookings(userId,bookedAt);
     CREATE TABLE IF NOT EXISTS sessions (
       digest TEXT PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id), expiresAt INTEGER NOT NULL
     );

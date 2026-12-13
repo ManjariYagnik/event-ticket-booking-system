@@ -73,9 +73,9 @@ test("browser journeys cover registration, search, booking, cancellation, admin 
   await page.getByText("Confirmed", { exact: true }).waitFor();
   await capture("bookings");
   await button("Program").click();
-  await page.getByRole("heading", {name: "Side A Sessions"}).waitFor();
+  await page.getByRole("heading", { name: "Side A Sessions" }).waitFor();
   await page.goBack();
-  await page.getByText("Confirmed", {exact: true}).waitFor();
+  await page.getByText("Confirmed", { exact: true }).waitFor();
   await button("Cancel booking").click();
   await button("Confirm cancellation").click();
   await page.getByText("Cancelled", { exact: true }).waitFor();

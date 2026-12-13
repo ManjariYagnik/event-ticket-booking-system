@@ -37,13 +37,17 @@ function Dashboard({ session, signOut }) {
   }, []);
   useEffect(() => {
     const sync = () => {
-      setView(currentView(admin));
+      const next = currentView(admin);
+      if (next === view) return;
+      setLoading(true);
+      setRows([]);
+      setView(next);
       setAction(null);
       setNotice("");
     };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, [admin]);
+  }, [admin, view]);
   const call = useCallback(
     async (path, method, body, signal) => {
       try {
@@ -87,11 +91,7 @@ function Dashboard({ session, signOut }) {
     };
   }, [endpoint, call, version, view]);
   function navigate(next) {
-    if (next !== view) {
-      setLoading(true);
-      setRows([]);
-      location.hash = next;
-    }
+    if (next !== view) location.hash = next;
   }
   const open = (type, item) => setAction({ type, item });
   const views = {

@@ -1,10 +1,10 @@
-import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 
 export function openDatabase(path: string) {
-  mkdirSync(dirname(path), { recursive: true })
-  const db = new DatabaseSync(path)
+  mkdirSync(dirname(path), { recursive: true });
+  const db = new DatabaseSync(path);
   db.exec(`
     PRAGMA journal_mode=WAL;
     PRAGMA foreign_keys=ON;
@@ -28,20 +28,19 @@ export function openDatabase(path: string) {
     CREATE TABLE IF NOT EXISTS sessions (
       digest TEXT PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id), expiresAt INTEGER NOT NULL
     );
-  `)
-  return db
+  `);
+  return db;
 }
-
 
 export function transaction<T>(db: DatabaseSync, write: () => T): T {
   // Obtain the SQLite writer lock before reading inventory or booking status.
-  db.exec('BEGIN IMMEDIATE')
+  db.exec("BEGIN IMMEDIATE");
   try {
-    const result = write()
-    db.exec('COMMIT')
-    return result
+    const result = write();
+    db.exec("COMMIT");
+    return result;
   } catch (err) {
-    db.exec('ROLLBACK')
-    throw err
+    db.exec("ROLLBACK");
+    throw err;
   }
 }

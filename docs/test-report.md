@@ -77,3 +77,7 @@ The browser used the built React application, a local Express server and an isol
 ℹ duration_ms 2226.064292
 ```
 
+
+## Bundle verification
+
+A clean clone of the submission bundle installed successfully with `npm ci --offline` using the local npm cache. The strict TypeScript check, production build, all 12 API tests and the Chrome journey passed in that clone.

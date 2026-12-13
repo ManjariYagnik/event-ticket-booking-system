@@ -62,7 +62,7 @@ function Dashboard({ session, signOut }) {
     view === "bookings"
       ? "/bookings/me"
       : view === "manage"
-        ? "/events"
+        ? "/events?scope=all"
         : "/events/search?" + search;
   useEffect(() => {
     const abort = new AbortController();
@@ -191,7 +191,7 @@ function Dashboard({ session, signOut }) {
                 {view === "program"
                   ? "Upcoming events"
                   : view === "manage"
-                    ? "Upcoming inventory"
+                    ? "Event inventory"
                     : "Booking history"}
               </span>
               <span>{rows.length.toString().padStart(2, "0")}</span>

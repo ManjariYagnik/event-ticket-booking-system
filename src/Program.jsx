@@ -44,6 +44,7 @@ export function Filters({ filters, change, reset }) {
       {open && (
         <div className="filter-options">
           {input("venue", "Venue")}
+          {input("category", "Category")}
           {input("from", "From (UTC)", "date")}
           {input("to", "Through (UTC)", "date")}
           {input("minPrice", "Min price ($)", "number")}

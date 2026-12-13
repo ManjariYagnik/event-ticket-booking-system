@@ -18,13 +18,19 @@ export function findEvent(db: DatabaseSync, id: SQLInputValue) {
 export function events(db: DatabaseSync, now: () => Date) {
   const router = Router();
   const list: RequestHandler = (req, res) => {
-    const where = ["archived=0", "startsAt>?"];
-    const params: SQLInputValue[] = [now().toISOString()];
+    const where = ["archived=0"];
+    const params: SQLInputValue[] = [];
     function filter(sql: string, value: SQLInputValue) {
       where.push(sql);
       params.push(value);
     }
     const query = req.query;
+    if (query.scope === "all") {
+      if (res.locals.user.role !== "admin")
+        throw new ApiError(403, "Administrator access required.");
+    } else {
+      filter("startsAt>?", now().toISOString());
+    }
     for (const field of ["name", "venue", "category"]) {
       if (!query[field]) continue;
       const text = label(query[field], field);

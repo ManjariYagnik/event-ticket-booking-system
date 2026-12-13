@@ -103,9 +103,11 @@ test("only the owner can list or cancel their booking, and the start instant clo
 
 test("a failed booking insert rolls back its seat deduction", async (t) => {
   const { db, book, seats } = await setup(t);
+  const log = t.mock.method(console, "error", () => {});
   db.exec(
     "CREATE TRIGGER reject_booking BEFORE INSERT ON bookings BEGIN SELECT RAISE(ABORT,'simulated write failure'); END",
   );
   assert.equal((await book(2)).status, 500);
+  assert.equal(log.mock.callCount(), 1);
   assert.equal(await seats(), 4);
 });

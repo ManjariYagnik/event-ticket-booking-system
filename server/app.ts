@@ -1,7 +1,8 @@
+import { events } from './events.ts'
 import express from 'express'
 import type { ErrorRequestHandler } from 'express'
 import { openDatabase } from './db.ts'
-import { auth, adminOnly } from './auth.ts'
+import { auth } from './auth.ts'
 import { ApiError } from './errors.ts'
 
 export function createApp(path: string, now = () => new Date()) {
@@ -12,8 +13,7 @@ export function createApp(path: string, now = () => new Date()) {
   const accounts = auth(db, now)
   app.use('/api/auth', accounts.router)
   app.use('/api', accounts.protect)
-  app.get('/api/events', (_req, res) => res.json([]))
-  app.post('/api/events', adminOnly)
+  app.use('/api/events', events(db, now))
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint does not exist.' }))
   const errors: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err instanceof ApiError) return void res.status(err.status).json({ error: err.message })

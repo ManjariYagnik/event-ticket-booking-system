@@ -13,6 +13,12 @@ export function openDatabase(path: string) {
       id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, passwordHash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user','admin'))
     );
+    CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL,
+      venue TEXT NOT NULL, category TEXT NOT NULL, startsAt TEXT NOT NULL, priceCents INTEGER NOT NULL CHECK(priceCents>=0),
+      seatsAvailable INTEGER NOT NULL CHECK(seatsAvailable>=0), archived INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS event_schedule ON events(archived,startsAt);
     CREATE TABLE IF NOT EXISTS sessions (
       digest TEXT PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id), expiresAt INTEGER NOT NULL
     );
